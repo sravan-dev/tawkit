@@ -111,8 +111,21 @@ io.on('connection', (socket) => {
   });
 });
 
+const os = require('os');
+
+function getLocalIP() {
+  const nets = os.networkInterfaces();
+  for (const iface of Object.values(nets)) {
+    for (const addr of iface) {
+      if (addr.family === 'IPv4' && !addr.internal) return addr.address;
+    }
+  }
+  return 'localhost';
+}
+
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
+  const ip = getLocalIP();
   console.log(`\n🎙️  TawkIt signaling server running on port ${PORT}`);
-  console.log(`   http://localhost:${PORT}\n`);
+  console.log(`   http://${ip}:${PORT}\n`);
 });
